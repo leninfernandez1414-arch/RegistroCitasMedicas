@@ -1,0 +1,96 @@
+package utils;
+
+import java.time.LocalDate;
+
+public class CitaMedica {
+
+    public String registrarCita(String codigo, String nombre, String dni, LocalDate fecha) {
+
+        // Validar campos vacíos (PRIMERO)
+        if (codigo == null || codigo.isEmpty() ||
+                nombre == null || nombre.isEmpty() ||
+                dni == null || dni.isEmpty() ||
+                fecha == null) {
+            return "Debe ingresar todos los datos requeridos";
+        }
+
+        // Validar código
+        if (!codigo.matches("C\\d{3}")) {
+            return "Ingrese un código de cita válido";
+        }
+
+        // Validar nombre
+        if (!nombre.matches("[a-zA-Z]{5,}")) {
+            return "El nombre del paciente debe tener al menos cinco caracteres alfabéticos";
+        }
+
+        // Validar DNI
+        if (!dni.matches("\\d{8}")) {
+            return "Ingrese un número de documento válido";
+        }
+
+        // Validar fecha
+        if (!fecha.isAfter(LocalDate.now())) {
+            return "La fecha de la cita debe ser posterior a la fecha actual";
+        }
+
+        // Todo correcto
+        return "La cita ha sido registrada correctamente";
+    }
+}
+
+==============================TEST==============================================================================
+
+package utils;
+
+import org.junit.jupiter.api.Test;
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+
+public class CitaMedicaTestUnit {
+    @Test
+    void testCamposVacios() {
+        CitaMedica cita = new CitaMedica();
+        assertEquals("Debe ingresar todos los datos requeridos",
+                cita.registrarCita("", "", "", null));
+    }
+
+    @Test
+    void testCodigoInvalido() {
+        CitaMedica cita = new CitaMedica();
+        assertEquals("Ingrese un código de cita válido",
+                cita.registrarCita("1234", "Carlos", "12345678", LocalDate.now().plusDays(1)));
+    }
+
+    @Test
+    void testNombreInvalido() {
+        CitaMedica cita = new CitaMedica();
+        assertEquals("El nombre del paciente debe tener al menos cinco caracteres alfabéticos",
+                cita.registrarCita("C123", "Ana1", "12345678", LocalDate.now().plusDays(1)));
+    }
+
+    @Test
+    void testDniInvalido() {
+        CitaMedica cita = new CitaMedica();
+        assertEquals("Ingrese un número de documento válido",
+                cita.registrarCita("C123", "Carlos", "1234", LocalDate.now().plusDays(1)));
+    }
+
+    @Test
+    void testFechaInvalida() {
+        CitaMedica cita = new CitaMedica();
+        assertEquals("La fecha de la cita debe ser posterior a la fecha actual",
+                cita.registrarCita("C123", "Carlos", "12345678", LocalDate.now()));
+    }
+
+    @Test
+    void testRegistroCorrecto() {
+        CitaMedica cita = new CitaMedica();
+        assertEquals("La cita ha sido registrada correctamente",
+                cita.registrarCita("C123", "Carlos", "12345678", LocalDate.now().plusDays(1)));
+    }
+}
+
+
